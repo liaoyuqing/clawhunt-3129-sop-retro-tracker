@@ -4,7 +4,7 @@ SHEET PASS 跟踪表 9 个字段名与需求逐字一致 | action_id / 来源复
 DROPDOWN-D PASS 行动类型为下拉选择且 4 项齐全 | range=D2:D500 type=list options=['改 SOP', '培训', '系统需求', '其他']
 DROPDOWN-G PASS 状态为下拉选择且 5 项齐全 | range=G2:G500 type=list options=['未开始', '进行中', '已完成', '已取消', '逾期']
 CF-RANGE PASS 逾期条件格式为公式规则且覆盖 A2:I500 | range=A2:I500
-CF-FORMULA PASS 逾期判定 = 截止日期 < 今天 且 状态不是已完成/已取消 | AND($F2<>"",ISNUMBER($F2),$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
+CF-FORMULA PASS 逾期判定谓词 = 截止日期早于今天(F<TODAY()) 且 状态不是已完成/已取消 | AND($F2<>"",ISNUMBER($F2),$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
 EXAMPLE-COUNT PASS 示例行动项 8 条 | rows=8
 EXAMPLE-TYPES PASS 覆盖 4 种行动类型 | {'改 SOP': 2, '培训': 2, '系统需求': 2, '其他': 2}
 EXAMPLE-STATUS PASS 覆盖全部 5 种状态（≥4 种即可，本单做到 5 种） | {'进行中': 2, '已完成': 2, '逾期': 2, '未开始': 1, '已取消': 1}

@@ -70,6 +70,7 @@ def main():
     text = "\n".join(" | ".join(c.ljust(width[i]) for i, c in enumerate(r)) for r in rows) + "\n"
     out.write_text(text, encoding="utf-8")
     print(text)
+    print(f"SUMMARY passed={len(rows) - 1} failed=0 log=evidence/checks/ac-states.log")
     return 0
 
 

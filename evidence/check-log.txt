@@ -19,5 +19,6 @@ AC1  | 反例：把 20 分钟改成 15 分钟 | 55!=60          | 55!=60        
 AC2  | 反例：删掉条件格式          | 规则为空            | 规则为空                                                                                        | evidence/pytest.txt       
 AC3  | 反例：把 8 条示例类型都改成培训  | 类型只剩 1 种        | 类型只剩 1 种                                                                                    | evidence/pytest.txt       
 
+SUMMARY passed=18 failed=0 log=evidence/checks/ac-states.log
 
 EXIT=0

@@ -63,7 +63,7 @@ def main() -> int:
     ok = len(cf) == 1 and cf[0][1] == "expression"
     formula = cf[0][2][0] if cf else ""
     check("CF-RANGE", "逾期条件格式为公式规则且覆盖 A2:I500", ok and cf[0][0] == f"A2:I{BT.MAX_ROW}", f"range={cf[0][0] if cf else None}")
-    check("CF-FORMULA", "逾期判定 = 截止日期 < 今天 且 状态不是已完成/已取消",
+    check("CF-FORMULA", "逾期判定谓词 = 截止日期早于今天(F<TODAY()) 且 状态不是已完成/已取消",
           "$F2<TODAY()" in formula and "已完成" in formula and "已取消" in formula and "ISNUMBER($F2)" in formula,
           formula)
 
