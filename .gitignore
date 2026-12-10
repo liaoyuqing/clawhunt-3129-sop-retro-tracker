@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+REQUIREMENT.md
+REQUIREMENT.json
+session-id.txt
+assets.json
+REVIEW*.md
+BLOCKER.md
+ledgercheck/
+clean/
+*.log

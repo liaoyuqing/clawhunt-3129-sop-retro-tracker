@@ -1,0 +1,4 @@
+$ python scripts/make_delivery_md.py
+written docs/example-actions.md chars=1381
+
+EXIT=0

@@ -1,0 +1,16 @@
+$ python scripts/verify.py --excel
+AC2-A PASS Excel 行动类型 D2:D500 为下拉，选项 4 项 | range=D2:D500 type=list options=['改 SOP', '培训', '系统需求', '其他']
+AC2-B PASS Excel 状态 G2:G500 为下拉，选项 5 项 | range=G2:G500 type=list options=['未开始', '进行中', '已完成', '已取消', '逾期']
+AC2-C PASS 逾期条件格式覆盖 A2:I500 且为公式规则 | rules=1 range=A2:I500
+AC2-D PASS 判定公式为 F<TODAY() 且 G 非已完成/已取消 | AND($F2<>"",ISNUMBER($F2),$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
+AC2-E PASS 逾期样式为浅红填充 + 深红字体 | fill=00FFC7CE font=009C0006
+AC2-F PASS 6 组逾期判定用例（含 2 组已完成/已取消终态）与公式语义一致 | 2026-11-28逾期红 2026-11-30进行中红 2026-11-30未开始红 2026-11-30已完成不红 2026-11-30已取消不红 2099-12-31进行中不红
+AC3-A PASS 示例行动项 8 条且 action_id 唯一 | n=8
+AC3-B PASS 示例覆盖 4 种行动类型 | 其他、培训、改 SOP、系统需求
+AC3-C PASS 示例覆盖至少 4 种状态（实测 5 种） | 5 种：已取消、已完成、未开始、进行中、逾期
+AC3-D PASS 示例为虚构数据（无真实企业名/手机号/邮箱） | 编号体系 RV-2026-xx / ACT-00x / IMP-0xx-xx
+AC3-E PASS 模板页无预置数据行，示例与模板分离
+FIELDS PASS 9 个字段名与需求逐字一致 | action_id / 来源复盘编号 / 问题描述 / 行动类型 / 负责角色 / 截止日期 / 状态 / 关联改进提案编号 / 完成证据
+SUMMARY passed=12 failed=0
+
+EXIT=0

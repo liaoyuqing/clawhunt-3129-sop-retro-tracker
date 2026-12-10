@@ -1,0 +1,11 @@
+$ python scripts/verify.py
+AC1-0 PASS 议程文档可解析出 6 个环节 | parsed=6
+AC1-A PASS 议程 6 个环节名称与分钟数逐项一致 | 1.目标与上期行动项回顾=5分 / 2.数据通报=10分 / 3.重点步骤逐项讨论=20分 / 4.一线反馈=10分 / 5.改进方向表决=10分 / 6.行动项确认=5分
+AC1-B PASS 6 环节时长合计 60 分钟 | 5+10+20+10+10+5=60
+AC1-C PASS 每个环节主持角色/输入材料/产出三项齐全 | 环节主持=主持人、SOP 负责人、SOP 负责人、主持人、会所运营负责人、主持人
+AC1-D PASS 5 类参会角色齐全且一线执行代表注明至少 1 名 | 主持人、SOP 负责人、数据记录员、一线执行代表、会所运营负责人（5/5）
+AC1-E PASS 会前章节写明：前 2 个工作日、SOP 负责人导出数据包、完成数据质量检查 | 五项质检清单条目=5
+AC1-F PASS 数据源 SUM(minutes)=AGENDA_TOTAL_MINUTES=60 | AGENDA_TOTAL_MINUTES=60
+SUMMARY passed=7 failed=0
+
+EXIT=0

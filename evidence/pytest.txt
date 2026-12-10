@@ -1,0 +1,62 @@
+$ python -m pytest -q -p no:cacheprovider -rA
+.................................                                        [100%]
+=================================== PASSES ====================================
+___________________________ test_agenda_checks_pass ___________________________
+---------------------------- Captured stdout call -----------------------------
+AC1-0 PASS 议程文档可解析出 6 个环节 | parsed=6
+AC1-A PASS 议程 6 个环节名称与分钟数逐项一致 | 1.目标与上期行动项回顾=5分 / 2.数据通报=10分 / 3.重点步骤逐项讨论=20分 / 4.一线反馈=10分 / 5.改进方向表决=10分 / 6.行动项确认=5分
+AC1-B PASS 6 环节时长合计 60 分钟 | 5+10+20+10+10+5=60
+AC1-C PASS 每个环节主持角色/输入材料/产出三项齐全 | 环节主持=主持人、SOP 负责人、SOP 负责人、主持人、会所运营负责人、主持人
+AC1-D PASS 5 类参会角色齐全且一线执行代表注明至少 1 名 | 主持人、SOP 负责人、数据记录员、一线执行代表、会所运营负责人（5/5）
+AC1-E PASS 会前章节写明：前 2 个工作日、SOP 负责人导出数据包、完成数据质量检查 | 五项质检清单条目=5
+AC1-F PASS 数据源 SUM(minutes)=AGENDA_TOTAL_MINUTES=60 | AGENDA_TOTAL_MINUTES=60
+___________________________ test_excel_checks_pass ____________________________
+---------------------------- Captured stdout call -----------------------------
+AC2-A PASS Excel 行动类型 D2:D500 为下拉，选项 4 项 | range=D2:D500 type=list options=['改 SOP', '培训', '系统需求', '其他']
+AC2-B PASS Excel 状态 G2:G500 为下拉，选项 5 项 | range=G2:G500 type=list options=['未开始', '进行中', '已完成', '已取消', '逾期']
+AC2-C PASS 逾期条件格式覆盖 A2:I500 且为公式规则 | rules=1 range=A2:I500
+AC2-D PASS 判定公式为 F<TODAY() 且 G 非已完成/已取消 | AND($F2<>"",ISNUMBER($F2),$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
+AC2-E PASS 逾期样式为浅红填充 + 深红字体 | fill=00FFC7CE font=009C0006
+AC2-F PASS 6 组逾期判定用例（含 2 组已完成/已取消终态）与公式语义一致 | 2026-11-28逾期红 2026-11-30进行中红 2026-11-30未开始红 2026-11-30已完成不红 2026-11-30已取消不红 2099-12-31进行中不红
+AC3-A PASS 示例行动项 8 条且 action_id 唯一 | n=8
+AC3-B PASS 示例覆盖 4 种行动类型 | 其他、培训、改 SOP、系统需求
+AC3-C PASS 示例覆盖至少 4 种状态（实测 5 种） | 5 种：已取消、已完成、未开始、进行中、逾期
+AC3-D PASS 示例为虚构数据（无真实企业名/手机号/邮箱） | 编号体系 RV-2026-xx / ACT-00x / IMP-0xx-xx
+AC3-E PASS 模板页无预置数据行，示例与模板分离
+FIELDS PASS 9 个字段名与需求逐字一致 | action_id / 来源复盘编号 / 问题描述 / 行动类型 / 负责角色 / 截止日期 / 状态 / 关联改进提案编号 / 完成证据
+=========================== short test summary info ===========================
+PASSED tests/test_agenda.py::test_rendered_matches_committed_file
+PASSED tests/test_agenda.py::test_six_segments_in_order
+PASSED tests/test_agenda.py::test_minutes_sum_to_60
+PASSED tests/test_agenda.py::test_each_segment_has_host_inputs_outputs[0]
+PASSED tests/test_agenda.py::test_each_segment_has_host_inputs_outputs[1]
+PASSED tests/test_agenda.py::test_each_segment_has_host_inputs_outputs[2]
+PASSED tests/test_agenda.py::test_each_segment_has_host_inputs_outputs[3]
+PASSED tests/test_agenda.py::test_each_segment_has_host_inputs_outputs[4]
+PASSED tests/test_agenda.py::test_each_segment_has_host_inputs_outputs[5]
+PASSED tests/test_agenda.py::test_roles_include_front_line_rep
+PASSED tests/test_agenda.py::test_pre_meeting_requirement
+PASSED tests/test_agenda.py::test_timebox_is_contiguous
+PASSED tests/test_negative_control.py::test_agenda_minutes_tamper_detected
+PASSED tests/test_negative_control.py::test_agenda_outputs_removed_detected
+PASSED tests/test_negative_control.py::test_dropdown_removed_detected
+PASSED tests/test_negative_control.py::test_conditional_format_removed_detected
+PASSED tests/test_negative_control.py::test_example_coverage_break_detected
+PASSED tests/test_tracker.py::test_sheet_names
+PASSED tests/test_tracker.py::test_field_names_verbatim
+PASSED tests/test_tracker.py::test_action_type_dropdown
+PASSED tests/test_tracker.py::test_status_dropdown
+PASSED tests/test_tracker.py::test_overdue_conditional_format
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due0-\u672a\u5f00\u59cb-True]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due1-\u8fdb\u884c\u4e2d-True]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due2-\u903e\u671f-True]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due3-\u5df2\u5b8c\u6210-False]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due4-\u5df2\u53d6\u6d88-False]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due5-\u8fdb\u884c\u4e2d-False]
+PASSED tests/test_tracker.py::test_examples_count_and_coverage
+PASSED tests/test_tracker.py::test_examples_are_fictional
+PASSED tests/test_tracker.py::test_template_has_no_rows
+PASSED tests/test_verify.py::test_agenda_checks_pass
+PASSED tests/test_verify.py::test_excel_checks_pass
+
+EXIT=0

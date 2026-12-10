@@ -1,0 +1,9 @@
+build-agenda     EXIT=0  written docs/meeting-agenda.md chars=2870
+build-tracker    EXIT=0  written E:\AI接单\Clawhunt-5\delivery\work\3129\project\templates\action-tracker.xlsx bytes=22033
+make-example-md  EXIT=0  written docs/example-actions.md chars=1381
+verify-agenda    EXIT=0  SUMMARY passed=7 failed=0
+verify-excel     EXIT=0  SUMMARY passed=12 failed=0
+check-workbook   EXIT=0  SUMMARY passed=11 failed=0
+pytest           EXIT=0  PASSED tests/test_verify.py::test_excel_checks_pass
+check-log        EXIT=0  AC3  | 反例：把 8 条示例类型都改成培训  | 类型只剩 1 种        | 类型只剩 1 种                                                                                    | evidence/pytest.txt
+FAILED_STEPS=0
