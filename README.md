@@ -71,6 +71,123 @@ AND($F2<>"",ISNUMBER($F2),$G2<>"",$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
 命中时整行浅红填充（FFC7CE）+ 深红字体（9C0006）。日期列 F 是标准日期值，此处的比较对象是今天（TODAY()），不是数值 0。
 - **Excel 列名前缀**：逾期公式里的 `$F2`、`$G2` 是 Excel 列字母引用，与需求字段名无关；字段名以跟踪表第 1 行为准。
 
+
+## 独立生成脚本（与交付正文第五节同源）
+
+下面的脚本是 `templates/action-tracker.xlsx` 的最小等价物：只依赖 openpyxl，不读仓库内任何文件，`pip install openpyxl` 后 `python gen.py` 即得同款模板（工作表名、9 个字段、D2:D500 与 G2:G500 两个下拉、A2:I500 逾期条件格式、8 条示例完全一致；仓库内那份另含表头配色等样式）。
+
+```python
+# -*- coding: utf-8 -*-
+"""行动项跟踪表模板生成脚本：产出 action-tracker.xlsx。"""
+from datetime import date
+
+from openpyxl import Workbook
+from openpyxl.formatting.rule import FormulaRule
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
+
+FIELDS = ["action_id", "来源复盘编号", "问题描述", "行动类型", "负责角色",
+          "截止日期", "状态", "关联改进提案编号", "完成证据"]
+TYPES = ["改 SOP", "培训", "系统需求", "其他"]
+STATUSES = ["未开始", "进行中", "已完成", "已取消", "逾期"]
+F = 'AND($F2<>"",ISNUMBER($F2),$G2<>"",$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")'
+EXAMPLES = [
+    ("ACT-001", "RV-2026-11", "会员入会步骤 3 材料核验超时，平均 38 分钟", "改 SOP", "SOP 负责人", date(2026, 12, 20), "进行中", "IMP-011-03", "SOP v2.4 变更记录"),
+    ("ACT-002", "RV-2026-11", "招商顾问对新版商机登记表字段理解不一致", "培训", "一线执行代表", date(2026, 12, 15), "已完成", "IMP-011-05", "培训签到表与测评成绩"),
+    ("ACT-003", "RV-2026-11", "资源对接发起需手工复制两次企业编号", "系统需求", "系统实施团队", date(2026, 11, 28), "逾期", "IMP-011-08", "需求单 REQ-2077"),
+    ("ACT-004", "RV-2026-10", "前台接待话术与新版会员权益表述不一致", "改 SOP", "SOP 负责人", date(2026, 11, 30), "已完成", "IMP-010-02", "话术卡 v3 发放记录"),
+    ("ACT-005", "RV-2026-10", "月度会员回访抽样量不足，SOP 未写明抽样下限", "其他", "会所运营负责人", date(2026, 12, 30), "未开始", "IMP-010-04", "抽样细则草案"),
+    ("ACT-006", "RV-2026-10", "知识库条目审核缺少双人复核节点", "系统需求", "系统实施团队", date(2026, 12, 25), "进行中", "IMP-010-07", "测试环境复核流回执"),
+    ("ACT-007", "RV-2026-11", "一线执行代表反映打卡节点过多，建议合并 2 个节点", "其他", "一线执行代表", date(2026, 12, 10), "已取消", "IMP-011-09", "表决留档：与合规要求冲突"),
+    ("ACT-008", "RV-2026-11", "线上活动报名步骤 5 与小程序字段不一致", "培训", "数据记录员", date(2026, 12, 5), "逾期", "IMP-011-12", "字段对照表 v1"),
+]
+N = 500
+WRAP = Alignment(vertical="top", wrap_text=True)
+
+
+WIDTHS = [11, 14, 46, 11, 18, 13, 10, 17, 30]
+
+
+def header(ws):
+    for i, cell in enumerate(ws[1], start=1):
+        cell.fill = PatternFill("solid", fgColor="1F4E79")
+        cell.font = Font(color="FFFFFF", bold=True)
+        ws.column_dimensions[get_column_letter(i)].width = WIDTHS[i - 1]
+    ws.freeze_panes = "A2"
+
+
+def dropdown(ws, col, options, title, error):
+    dv = DataValidation(type="list", formula1='"{}"'.format(",".join(options)),
+                        allow_blank=True, showErrorMessage=True,
+                        errorTitle="输入值非法", error=error)
+    dv.promptTitle = title
+    dv.prompt = "从下拉中选择，不得手填自由文本"
+    dv.showInputMessage = True
+    ws.add_data_validation(dv)
+    dv.add("{0}2:{0}{1}".format(col, N))
+
+
+def body(ws, last_row):
+    for row in ws.iter_rows(min_row=2, max_row=last_row, max_col=len(FIELDS)):
+        for i, cell in enumerate(row, start=1):
+            cell.alignment = WRAP
+            if i == 6:
+                cell.number_format = "yyyy-mm-dd"
+
+
+def tracker(wb):
+    ws = wb.active
+    ws.title = "行动项跟踪表"
+    ws.append(FIELDS)
+    header(ws)
+    dropdown(ws, "D", TYPES, "行动类型", "只能选择：改 SOP / 培训 / 系统需求 / 其他")
+    dropdown(ws, "G", STATUSES, "状态", "只能选择：未开始 / 进行中 / 已完成 / 已取消 / 逾期")
+    ws.conditional_formatting.add(
+        "A2:I{}".format(N),
+        FormulaRule(formula=[F], fill=PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid"),
+                    font=Font(color="9C0006"), stopIfTrue=False))
+    body(ws, N)
+
+
+RULES = [("字段", "填写要求", "值域 / 格式")] + [
+    (n, "按字段说明填写", v) for n, v in zip(FIELDS, ("", "RV-年-月", "", "改 SOP / 培训 / 系统需求 / 其他",
+    "", "yyyy-mm-dd", "未开始 / 进行中 / 已完成 / 已取消 / 逾期", "IMP-序号-序号", ""))] + [
+    ("逾期规则", "截止日早于今天、状态已填且非已完成/已取消则整行标红", ""),
+    ("空状态守卫", "状态为空的行不标红", ""),
+    ("示例页", "示例只放「示例行动项」页，不要整页复制进跟踪表", "")]
+
+
+def help_sheet(wb):
+    ws = wb.create_sheet("使用说明")
+    for row in RULES:
+        ws.append(list(row))
+    for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
+        row[0].font = Font(bold=True)
+        for cell in row:
+            cell.alignment = WRAP
+
+def example_sheet(wb):
+    ws = wb.create_sheet("示例行动项")
+    ws.append(FIELDS)
+    header(ws)
+    for a in EXAMPLES:
+        ws.append(list(a))
+    body(ws, 1 + len(EXAMPLES))
+
+
+def main():
+    wb = Workbook()
+    tracker(wb)
+    help_sheet(wb)
+    example_sheet(wb)
+    wb.save("action-tracker.xlsx")
+    print("written action-tracker.xlsx sheets=" + ",".join(wb.sheetnames))
+
+
+if __name__ == "__main__":
+    main()
+```
 ## 对接点
 
 本单不依赖其它工单接口。真实上线时只需替换两处数据来源：复盘数据包（由 SOP 工作台导出）与改进提案编号（来自议程第 5 环节表决记录），模板字段不变。
