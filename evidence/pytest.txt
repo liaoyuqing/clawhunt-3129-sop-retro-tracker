@@ -1,5 +1,5 @@
 $ python -m pytest -q -p no:cacheprovider -rA
-.................................                                        [100%]
+....................................                                     [100%]
 =================================== PASSES ====================================
 ___________________________ test_agenda_checks_pass ___________________________
 ---------------------------- Captured stdout call -----------------------------
@@ -15,9 +15,9 @@ ___________________________ test_excel_checks_pass ____________________________
 AC2-A PASS Excel 行动类型 D2:D500 为下拉，选项 4 项 | range=D2:D500 type=list options=['改 SOP', '培训', '系统需求', '其他']
 AC2-B PASS Excel 状态 G2:G500 为下拉，选项 5 项 | range=G2:G500 type=list options=['未开始', '进行中', '已完成', '已取消', '逾期']
 AC2-C PASS 逾期条件格式覆盖 A2:I500 且为公式规则 | rules=1 range=A2:I500
-AC2-D PASS 判定公式为 F<TODAY() 且 G 非已完成/已取消 | AND($F2<>"",ISNUMBER($F2),$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
+AC2-D PASS 判定公式含空状态守卫 $G2<>"" 且为 F<TODAY() 与两个终态排除 | AND($F2<>"",ISNUMBER($F2),$G2<>"",$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
 AC2-E PASS 逾期样式为浅红填充 + 深红字体 | fill=00FFC7CE font=009C0006
-AC2-F PASS 6 组逾期判定用例（含 2 组已完成/已取消终态）与公式语义一致 | 2026-11-28逾期红 2026-11-30进行中红 2026-11-30未开始红 2026-11-30已完成不红 2026-11-30已取消不红 2099-12-31进行中不红
+AC2-F PASS 8 组逾期判定用例（3 组应红，含状态为空的 2 组守卫用例不红）与公式语义一致 | 2026-11-28逾期红 2026-11-30进行中红 2026-11-30未开始红 2026-11-30已完成不红 2026-11-30已取消不红 2026-11-30空状态不红 2026-11-30空状态不红 2099-12-31进行中不红
 AC3-A PASS 示例行动项 8 条且 action_id 唯一 | n=8
 AC3-B PASS 示例覆盖 4 种行动类型 | 其他、培训、改 SOP、系统需求
 AC3-C PASS 示例覆盖至少 4 种状态（实测 5 种） | 5 种：已取消、已完成、未开始、进行中、逾期
@@ -41,6 +41,7 @@ PASSED tests/test_negative_control.py::test_agenda_minutes_tamper_detected
 PASSED tests/test_negative_control.py::test_agenda_outputs_removed_detected
 PASSED tests/test_negative_control.py::test_dropdown_removed_detected
 PASSED tests/test_negative_control.py::test_conditional_format_removed_detected
+PASSED tests/test_negative_control.py::test_empty_status_guard_removed_detected
 PASSED tests/test_negative_control.py::test_example_coverage_break_detected
 PASSED tests/test_tracker.py::test_sheet_names
 PASSED tests/test_tracker.py::test_field_names_verbatim
@@ -52,7 +53,9 @@ PASSED tests/test_tracker.py::test_overdue_rule_semantics[due1-/u8fdb/u884c/u4e2
 PASSED tests/test_tracker.py::test_overdue_rule_semantics[due2-/u903e/u671f-True]
 PASSED tests/test_tracker.py::test_overdue_rule_semantics[due3-/u5df2/u5b8c/u6210-False]
 PASSED tests/test_tracker.py::test_overdue_rule_semantics[due4-/u5df2/u53d6/u6d88-False]
-PASSED tests/test_tracker.py::test_overdue_rule_semantics[due5-/u8fdb/u884c/u4e2d-False]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due5-None-False]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due6--False]
+PASSED tests/test_tracker.py::test_overdue_rule_semantics[due7-/u8fdb/u884c/u4e2d-False]
 PASSED tests/test_tracker.py::test_examples_count_and_coverage
 PASSED tests/test_tracker.py::test_examples_are_fictional
 PASSED tests/test_tracker.py::test_template_has_no_rows

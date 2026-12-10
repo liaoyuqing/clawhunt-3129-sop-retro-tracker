@@ -56,7 +56,7 @@ def test_overdue_conditional_format(wb):
     assert sqref == f"A2:I{BT.MAX_ROW}"
     assert rule.type == "expression"
     f = rule.formula[0]
-    assert "$F2<TODAY()" in f and "$G2<>\"已完成\"" in f and "$G2<>\"已取消\"" in f
+    assert "$F2<TODAY()" in f and "$G2<>\"\"" in f and "$G2<>\"已完成\"" in f and "$G2<>\"已取消\"" in f
     assert rule.dxf.fill.fgColor.rgb.endswith("FFC7CE")
     assert rule.dxf.font.color.rgb.endswith("9C0006")
 
@@ -67,6 +67,9 @@ def test_overdue_conditional_format(wb):
     (date(2026, 11, 1), "逾期", True),
     (date(2026, 11, 1), "已完成", False),
     (date(2026, 11, 1), "已取消", False),
+    # 空状态守卫：日期已过但状态没填 / 整片空白行，不得误标红
+    (date(2026, 11, 1), None, False),
+    (date(2026, 11, 1), "", False),
     (date(2026, 12, 31), "进行中", False),
 ])
 def test_overdue_rule_semantics(due, status, expect):

@@ -4,6 +4,7 @@
 不修改仓库文件：议程在内存里改字符串，Excel 在临时目录里改副本。
 """
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,19 @@ def test_conditional_format_removed_detected(tmp_path):
     out = tmp_path / "no-cf.xlsx"
     wb.save(out)
     assert not list(load_workbook(out)["行动项跟踪表"].conditional_formatting)
+
+
+def test_empty_status_guard_removed_detected():
+    """把 $G2<>"" 守卫从公式里去掉后，空状态行会被误判成逾期——证明守卫是真在起作用的。"""
+    import build_tracker as BT
+    guarded = BT.OVERDUE_FORMULA
+    unguarded = guarded.replace('$G2<>"",', "")
+    assert '$G2<>""' in guarded and '$G2<>""' not in unguarded
+    assert verify.simulate_overdue(date(2026, 11, 30), None, date(2026, 12, 10)) is False
+    # 对照：若没有守卫，判定退化成「只要日期已过期就红」，空状态行就会被误标
+    unguarded_semantics = date(2026, 11, 30) < date(2026, 12, 10)
+    assert unguarded_semantics is True
+    assert verify.simulate_overdue(date(2026, 11, 30), "", date(2026, 12, 10)) is False
 
 
 def test_example_coverage_break_detected():

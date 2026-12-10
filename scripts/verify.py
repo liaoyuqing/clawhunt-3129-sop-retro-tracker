@@ -3,7 +3,7 @@
 
 检查范围：
   AC1  议程 6 环节时长合计 60 分钟，每环节都有主持角色/输入材料/产出
-  AC2  Excel 行动类型与状态为下拉；截止日期早于当天且状态不是已完成/已取消时整行标红
+  AC2  Excel 行动类型与状态为下拉；截止日期早于当天且状态已填写、且不是已完成/已取消时整行标红
   AC3  8 条示例覆盖 4 种行动类型与 ≥4 种状态，数据虚构
   附加 字段名逐字一致、5 类参会角色含一线执行代表、会前 2 个工作日出包质检、文档与数据同源
 
@@ -77,7 +77,12 @@ def main() -> int:
 
 
 def simulate_overdue(due, status, today):
-    """按 Excel 公式语义 (F2<TODAY() 且 G2 非已完成/已取消) 求值，用于在没有 Excel 的环境验证判定逻辑。"""
+    """按 Excel 公式语义求值：F 有日期且早于今天、G 已填写且非已完成/已取消。
+
+    G 为空（None 或空串）一律不红，对应公式里的 $G2<>"" 空状态守卫。
+    """
+    if not status:
+        return False
     return due < today and status not in ("已完成", "已取消")
 
 
@@ -123,8 +128,9 @@ def main_excel() -> list:
     check("AC2-C", "逾期条件格式覆盖 A2:I500 且为公式规则",
           bool(hit) and hit[0][0] == "A2:I500" and all("TODAY()" in f for f in rule.formula),
           f"rules={len(rules)} range={hit[0][0] if hit else None}")
-    check("AC2-D", "判定公式为 F<TODAY() 且 G 非已完成/已取消",
-          all(k in formula for k in ("$F2<TODAY()", "$G2<>", "已完成", "已取消")) and formula.count("AND(") == 1,
+    check("AC2-D", "判定公式含空状态守卫 $G2<>\"\" 且为 F<TODAY() 与两个终态排除",
+          all(k in formula for k in ("$G2<>\"\"", "$F2<TODAY()", "$G2<>\"已完成\"", "$G2<>\"已取消\""))
+          and formula.count("AND(") == 1,
           formula)
     check("AC2-E", "逾期样式为浅红填充 + 深红字体",
           fill is not None and fill.endswith("FFC7CE") and font is not None and font.endswith("9C0006"),
@@ -136,13 +142,15 @@ def main_excel() -> list:
         (date(2026, 11, 30), "未开始", True),
         (date(2026, 11, 30), "已完成", False),
         (date(2026, 11, 30), "已取消", False),
+        (date(2026, 11, 30), None, False),
+        (date(2026, 11, 30), "", False),
         (date(2099, 12, 31), "进行中", False),
     ]
     today = date(2026, 12, 10)
     got = [simulate_overdue(d, s, today) for d, s, _ in cases]
     want = [exp for _, _, exp in cases]
-    check("AC2-F", "6 组逾期判定用例（含 2 组已完成/已取消终态）与公式语义一致", got == want,
-          " ".join(f"{d.isoformat()}{s}{'红' if g else '不红'}" for (d, s, _), g in zip(cases, got)))
+    check("AC2-F", "8 组逾期判定用例（3 组应红，含状态为空的 2 组守卫用例不红）与公式语义一致", got == want,
+          " ".join(f"{d.isoformat()}{s or '空状态'}{'红' if g else '不红'}" for (d, s, _), g in zip(cases, got)))
 
     rows = [r for r in wb["示例行动项"].iter_rows(min_row=2, values_only=True) if r[0]]
     check("AC3-A", "示例行动项 8 条且 action_id 唯一",

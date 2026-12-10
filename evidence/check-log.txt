@@ -1,24 +1,25 @@
 $ python scripts/check_log.py
-AC 号 | 状态项                | 期望值             | 实测值                                                                                         | 证据文件                      
-AC1  | 6 环节分钟数合计          | 60              | 60                                                                                          | evidence/verify-agenda.txt
-AC1  | 环节分钟序列             | 5,10,20,10,10,5 | 5|10|20|10|10|5                                                                             | evidence/verify-agenda.txt
-AC1  | 三要素齐全环节数           | 6               | 6                                                                                           | evidence/verify-agenda.txt
-AC1  | 参会角色数（含一线执行代表）     | 5               | 5                                                                                           | evidence/verify-agenda.txt
-AC1  | 会前质检清单条目           | 5               | 5                                                                                           | evidence/verify-agenda.txt
-AC2  | 行动类型下拉选项数          | 4               | 4                                                                                           | evidence/verify-excel.txt 
-AC2  | 状态下拉选项数            | 5               | 5                                                                                           | evidence/verify-excel.txt 
-AC2  | 逾期条件格式区域           | A2:I500         | A2:I500                                                                                     | evidence/verify-excel.txt 
-AC2  | 逾期样式填充/字体          | FFC7CE/9C0006   | 00FFC7CE/009C0006                                                                           | evidence/verify-excel.txt 
-AC2  | 逾期判定用例             | 3 红 3 不红        | 2026-11-28逾期红 2026-11-30进行中红 2026-11-30未开始红 2026-11-30已完成不红 2026-11-30已取消不红 2099-12-31进行中不红 | evidence/verify-excel.txt 
-AC3  | 示例条数               | 8               | 8                                                                                           | evidence/verify-excel.txt 
-AC3  | 示例覆盖行动类型           | 4/4             | 4/4                                                                                         | evidence/verify-excel.txt 
-AC3  | 示例覆盖状态数            | >=4（实测 5）       | 5                                                                                           | evidence/verify-excel.txt 
-AC3  | 虚构数据命中企业名/手机/邮箱    | 0               | 0                                                                                           | evidence/verify-excel.txt 
-AC2  | 反例：删掉 D 列下拉后检测结果   | 无 D 列规则         | 无 D 列规则                                                                                     | evidence/pytest.txt       
-AC1  | 反例：把 20 分钟改成 15 分钟 | 55!=60          | 55!=60                                                                                      | evidence/pytest.txt       
-AC2  | 反例：删掉条件格式          | 规则为空            | 规则为空                                                                                        | evidence/pytest.txt       
-AC3  | 反例：把 8 条示例类型都改成培训  | 类型只剩 1 种        | 类型只剩 1 种                                                                                    | evidence/pytest.txt       
+AC 号 | 状态项                 | 期望值                  | 实测值                                                                                                                         | 证据文件                      
+AC1  | 6 环节分钟数合计           | 60                   | 60                                                                                                                          | evidence/verify-agenda.txt
+AC1  | 环节分钟序列              | 5,10,20,10,10,5      | 5|10|20|10|10|5                                                                                                             | evidence/verify-agenda.txt
+AC1  | 三要素齐全环节数            | 6                    | 6                                                                                                                           | evidence/verify-agenda.txt
+AC1  | 参会角色数（含一线执行代表）      | 5                    | 5                                                                                                                           | evidence/verify-agenda.txt
+AC1  | 会前质检清单条目            | 5                    | 5                                                                                                                           | evidence/verify-agenda.txt
+AC2  | 行动类型下拉选项数           | 4                    | 4                                                                                                                           | evidence/verify-excel.txt 
+AC2  | 状态下拉选项数             | 5                    | 5                                                                                                                           | evidence/verify-excel.txt 
+AC2  | 逾期条件格式区域            | A2:I500              | A2:I500                                                                                                                     | evidence/verify-excel.txt 
+AC2  | 逾期样式填充/字体           | FFC7CE/9C0006        | 00FFC7CE/009C0006                                                                                                           | evidence/verify-excel.txt 
+AC2  | 逾期判定用例              | 3 红 5 不红（含 2 组空状态守卫） | 2026-11-28逾期红 2026-11-30进行中红 2026-11-30未开始红 2026-11-30已完成不红 2026-11-30已取消不红 2026-11-30空状态不红 2026-11-30空状态不红 2099-12-31进行中不红 | evidence/verify-excel.txt 
+AC3  | 示例条数                | 8                    | 8                                                                                                                           | evidence/verify-excel.txt 
+AC3  | 示例覆盖行动类型            | 4/4                  | 4/4                                                                                                                         | evidence/verify-excel.txt 
+AC3  | 示例覆盖状态数             | >=4（实测 5）            | 5                                                                                                                           | evidence/verify-excel.txt 
+AC3  | 虚构数据命中企业名/手机/邮箱     | 0                    | 0                                                                                                                           | evidence/verify-excel.txt 
+AC2  | 反例：删掉 D 列下拉后检测结果    | 无 D 列规则              | 无 D 列规则                                                                                                                     | evidence/pytest.txt       
+AC1  | 反例：把 20 分钟改成 15 分钟  | 55!=60               | 55!=60                                                                                                                      | evidence/pytest.txt       
+AC2  | 反例：删掉条件格式           | 规则为空                 | 规则为空                                                                                                                        | evidence/pytest.txt       
+AC2  | 反例：抽掉 $G2<>"" 空状态守卫 | 空状态行被误判为逾期           | 守卫缺失即误红                                                                                                                     | evidence/pytest.txt       
+AC3  | 反例：把 8 条示例类型都改成培训   | 类型只剩 1 种             | 类型只剩 1 种                                                                                                                    | evidence/pytest.txt       
 
-SUMMARY passed=18 failed=0 log=evidence/checks/ac-states.log
+SUMMARY passed=19 failed=0 log=evidence/checks/ac-states.log
 
 EXIT=0

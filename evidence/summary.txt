@@ -1,9 +1,9 @@
 build-agenda     EXIT=0  written docs/meeting-agenda.md chars=2870
-build-tracker    EXIT=0  written ./templates/action-tracker.xlsx bytes=22206
+build-tracker    EXIT=0  written ./templates/action-tracker.xlsx bytes=22296
 make-example-md  EXIT=0  written docs/example-actions.md chars=1381
 verify-agenda    EXIT=0  SUMMARY passed=7 failed=0
 verify-excel     EXIT=0  SUMMARY passed=12 failed=0
 check-workbook   EXIT=0  SUMMARY passed=11 failed=0
-pytest           EXIT=0  33 tests: PASSED tests/test_agenda.py::test_rendered_matches_committed_file
-check-log        EXIT=0  SUMMARY passed=18 failed=0 log=evidence/checks/ac-states.log
+pytest           EXIT=0  36 tests: PASSED tests/test_agenda.py::test_rendered_matches_committed_file
+check-log        EXIT=0  SUMMARY passed=19 failed=0 log=evidence/checks/ac-states.log
 FAILED_STEPS=0

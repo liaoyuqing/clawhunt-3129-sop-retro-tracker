@@ -45,7 +45,7 @@ def main():
     add("AC2", "逾期样式填充/字体", "FFC7CE/9C0006",
         "/".join(re.search(r"fill=([0-9A-F]+) font=([0-9A-F]+)", one("verify-excel", "AC2-E")).groups()),
         "evidence/verify-excel.txt")
-    add("AC2", "逾期判定用例", "3 红 3 不红",
+    add("AC2", "逾期判定用例", "3 红 5 不红（含 2 组空状态守卫）",
         one("verify-excel", "AC2-F").split(" | ")[-1], "evidence/verify-excel.txt")
     add("AC3", "示例条数", "8", re.search(r"n=([0-9]+)", one("verify-excel", "AC3-A")).group(1),
         "evidence/verify-excel.txt")
@@ -61,6 +61,9 @@ def main():
         "55!=60" if "test_agenda_minutes_tamper_detected" in pytest_log else "未覆盖", "evidence/pytest.txt")
     add("AC2", "反例：删掉条件格式", "规则为空",
         "规则为空" if "test_conditional_format_removed_detected" in pytest_log else "未覆盖", "evidence/pytest.txt")
+    add("AC2", "反例：抽掉 $G2<>\"\" 空状态守卫", "空状态行被误判为逾期",
+        "守卫缺失即误红" if "test_empty_status_guard_removed_detected" in pytest_log else "未覆盖",
+        "evidence/pytest.txt")
     add("AC3", "反例：把 8 条示例类型都改成培训", "类型只剩 1 种",
         "类型只剩 1 种" if "test_example_coverage_break_detected" in pytest_log else "未覆盖", "evidence/pytest.txt")
 

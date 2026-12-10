@@ -29,33 +29,43 @@
 pip install -r requirements.txt
 ```
 
-## 运行
+## 运行（顺序是硬约束）
+
+`verify.py` 与 `tests/` 读的是**生成物**（`docs/meeting-agenda.md`、`templates/action-tracker.xlsx`），不是数据源，所以必须先 build、再 verify：
 
 ```
-python scripts/build_agenda.py      # 渲染议程 Markdown
-python scripts/build_tracker.py     # 生成 Excel 模板
-python scripts/make_delivery_md.py  # 生成示例行动项可读版
+python scripts/build_agenda.py      # 1. 渲染 docs/meeting-agenda.md
+python scripts/build_tracker.py     # 2. 生成 templates/action-tracker.xlsx
+python scripts/make_delivery_md.py  # 3. 生成示例行动项可读版 docs/example-actions.md
 ```
+
+仓库里的这两个生成物是脚本产出的副本，由 `tests/test_agenda.py::test_rendered_matches_committed_file` 锁定内容一致；跳过上面的 build 直接跑 verify/pytest，只会校验已提交的副本。
 
 ## 测试与验收
 
 ```
-python -m pytest                 # 全量用例 33 个，其中 5 个是负向对照
+python -m pytest                 # 全量用例 36 个，其中 6 个是负向对照
 python scripts/verify.py         # AC1 + 附加议程检查，末行 SUMMARY passed=7 failed=0
 python scripts/verify.py --excel # 追加 AC2/AC3 + 字段名检查，末行 SUMMARY passed=12 failed=0
 python scripts/check_workbook.py # 仅回读 xlsx，末行 SUMMARY passed=11 failed=0
 ```
 
-生成物是确定性的：重新运行两个 build 脚本后，`docs/meeting-agenda.md` 与 `templates/action-tracker.xlsx` 的内容与仓库一致。
+- 必跑顺序即硬约束：先 `build_agenda.py` + `build_tracker.py`，再 `verify.py` / `pytest`。议程渲染是确定性的，渲染结果与仓库副本逐字相等；xlsx 含生成时间戳，字节数每次略有不同，结构与规则由回读断言保证。
+
+## 一键取证
+
+```
+python scripts/record_evidence.py   # 按上面的顺序重跑全部命令，写 evidence/summary.txt
+```
 
 ## 关键设计
 
 - **测试与交付物同源**：议程 Markdown 由 `agenda_data.py` 渲染，`verify.py` 再解析渲染出的 Markdown 断言 6 环节名称、分钟数与三要素，避免「文档写 60 分钟、实际不是」的一致性问题。
 - **模板与示例分离**：跟踪表页只有字段名与校验规则（第 2–500 行空行预设校验），示例单独放在示例页，避免虚构数据混入真实台账。
-- **逾期判定**：条件格式为公式规则，作用 A2:I500。可判定谓词：`截止日期早于今天（F<TODAY()）且状态不是「已完成」「已取消」→ 整行 A:I 标红`，否则不标红。完整公式原样如下：
+- **逾期判定**：条件格式为公式规则，作用 A2:I500。可判定谓词：`截止日期早于今天（F<TODAY()）且状态已填写（G<>""）且不是「已完成」「已取消」→ 整行 A:I 标红`，否则不标红。状态为空的空白行不会被误标。完整公式原样如下：
 
 ```
-AND($F2<>"",ISNUMBER($F2),$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
+AND($F2<>"",ISNUMBER($F2),$G2<>"",$F2<TODAY(),$G2<>"已完成",$G2<>"已取消")
 ```
 
 命中时整行浅红填充（FFC7CE）+ 深红字体（9C0006）。日期列 F 是标准日期值，此处的比较对象是今天（TODAY()），不是数值 0。
